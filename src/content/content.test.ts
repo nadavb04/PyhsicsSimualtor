@@ -12,7 +12,7 @@ describe('curriculum content', () => {
     expect(validateContent(TOPICS, templateRegistry)).toEqual([]);
   });
 
-  it('Topic 1 has all ten spec questions, each on its spec template', () => {
+  it('Topic 1 has the ten spec questions, then the thrown-stone-to-orbit pair', () => {
     const t1 = TOPICS.find((t) => t.id === 'kinematics-1d')!;
     expect(t1.questions.map((q) => q.simulationTemplate)).toEqual([
       'vertical-throw',
@@ -25,6 +25,8 @@ describe('curriculum content', () => {
       'vacuum-tube-drag',
       'glider-vt-graph',
       'valley-track-race',
+      'sideways-throw',
+      'newtons-cannon',
     ]);
   });
 

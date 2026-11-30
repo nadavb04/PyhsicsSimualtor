@@ -3,7 +3,7 @@
  */
 import { findBody, resampleEvery } from '@/engine/recorder';
 import type { BodySample, History, SimEvent } from '@/engine/types';
-import { drawDot, drawLabel } from '@/render/primitives';
+import { FONT, drawDot, drawLabel } from '@/render/primitives';
 import type { Theme } from '@/render/theme';
 
 /** Points (t, value) for one body, from the start of the history up to time `untilT`. */
@@ -55,6 +55,23 @@ export function eventBy(
 /** Simulation clock in the top-left corner. */
 export function drawClock(ctx: CanvasRenderingContext2D, t: number, theme: Theme, y = 16): void {
   drawLabel(ctx, `t = ${t.toFixed(2)} s`, 10, y, theme.text);
+}
+
+/** Labels side by side on one row, left to right, starting at x. */
+export function drawLabelRow(
+  ctx: CanvasRenderingContext2D,
+  items: readonly (readonly [text: string, color: string])[],
+  x: number,
+  y: number,
+): void {
+  ctx.save();
+  ctx.font = FONT;
+  const widths = items.map(([text]) => ctx.measureText(text).width);
+  ctx.restore();
+  items.forEach(([text, color], i) => {
+    drawLabel(ctx, text, x, y, color);
+    x += widths[i]! + 16;
+  });
 }
 
 /** Numeric param with a default, tolerant of missing keys. */

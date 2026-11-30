@@ -3,6 +3,8 @@ import type { AnySimTemplate } from './types';
 import { cart1dVectors } from './cart-1d-vectors';
 import { freeFallPair } from './free-fall-pair';
 import { gliderVtGraph } from './glider-vt-graph';
+import { newtonsCannon } from './newtons-cannon';
+import { sidewaysThrow } from './sideways-throw';
 import { strobeRunner } from './strobe-runner';
 import { twoCarsChase } from './two-cars-chase';
 import { vacuumTubeDrag } from './vacuum-tube-drag';
@@ -22,6 +24,8 @@ export const templateRegistry: Record<SimulationTemplateId, AnySimTemplate> = {
   'vacuum-tube-drag': vacuumTubeDrag,
   'glider-vt-graph': gliderVtGraph,
   'valley-track-race': valleyTrackRace,
+  'sideways-throw': sidewaysThrow,
+  'newtons-cannon': newtonsCannon,
 };
 
 export function getTemplate(id: SimulationTemplateId): AnySimTemplate | undefined {

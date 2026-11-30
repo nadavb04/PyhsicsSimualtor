@@ -9,6 +9,8 @@ import { chasingTheBus } from './kinematics-1d/q07-chasing-the-bus';
 import { heavyVsLight } from './kinematics-1d/q08-heavy-vs-light';
 import { readingVtGraph } from './kinematics-1d/q09-reading-vt-graph';
 import { valleyTrackRace } from './kinematics-1d/q10-valley-track-race';
+import { thrownSideways } from './kinematics-1d/q11-thrown-sideways';
+import { whyTheMoonFalls } from './kinematics-1d/q12-newtons-cannon';
 
 /**
  * Topic 1: 1D Kinematics (spec §6). One module per question in ./kinematics-1d/.
@@ -32,5 +34,7 @@ export const kinematics1d: PhysicsTopic = {
     heavyVsLight,
     readingVtGraph,
     valleyTrackRace,
+    thrownSideways,
+    whyTheMoonFalls,
   ],
 };

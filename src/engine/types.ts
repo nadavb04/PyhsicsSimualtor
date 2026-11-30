@@ -11,7 +11,9 @@ export type SimulationTemplateId =
   | 'free-fall-pair'
   | 'vacuum-tube-drag'
   | 'glider-vt-graph'
-  | 'valley-track-race';
+  | 'valley-track-race'
+  | 'sideways-throw'
+  | 'newtons-cannon';
 
 /** Numeric parameter values keyed by SliderParam.id. Toggles are 0/1. */
 export type Params = Readonly<Record<string, number>>;
