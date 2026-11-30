@@ -17,14 +17,23 @@ describe('two-cars-chase: cars passing (Q2)', () => {
     { speedA: 10, accelB: 2 },
   ];
 
-  it.each(grid)('(a) when B overtakes A, B is going exactly twice as fast (%o)', (p) => {
+  it.each(grid)('(a) when B overtakes A, their average velocities are equal (%o)', (p) => {
+    const { history } = simulate(twoCarsChase, p);
+    const [pass] = ofType(history.events, 'pass');
+    const x = (t: number, id: string) => findBody(sampleAt(history, t), id)!.pos.x;
+    const avg = (id: string) => (x(pass!.t, id) - x(0, id)) / pass!.t;
+    expect(avg(A_ID)).toBeCloseTo(p.speedA, 2);
+    expect(avg(B_ID)).toBeCloseTo(avg(A_ID), 2);
+  });
+
+  it.each(grid)('(b) when B overtakes A, B is going exactly twice as fast (%o)', (p) => {
     const { history } = simulate(twoCarsChase, p);
     const [pass] = ofType(history.events, 'pass');
     expect(pass?.t).toBeCloseTo((2 * p.speedA) / p.accelB, 2);
     expect(Number(pass?.data?.speedB)).toBeCloseTo(2 * p.speedA, 2);
   });
 
-  it.each(grid)('(b) equal speeds happen halfway to the pass, at the widest gap (%o)', (p) => {
+  it.each(grid)('(c) equal speeds happen halfway to the pass, at the widest gap (%o)', (p) => {
     const { history } = simulate(twoCarsChase, p);
     const [same] = ofType(history.events, 'speeds-equal');
     const [pass] = ofType(history.events, 'pass');

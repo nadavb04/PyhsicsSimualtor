@@ -17,6 +17,7 @@ import { drawClock, drawStrobeTrail, eventBy, seriesFrom } from '../shared';
 import { A_ID, B_ID, endTime, readParams, type ChaseState } from './physics';
 
 export const CUES = [
+  'compare_average_at_pass',
   'compare_speeds_at_pass',
   'highlight_equal_speed',
   'show_gap',
@@ -124,16 +125,21 @@ export function renderChase(rc: RenderContext, frame: FrameData<ChaseState>): vo
     });
   }
 
-  // Overtake marker with the two speeds.
+  // Overtake marker with the two speeds (instantaneous, or averaged since t = 0).
   const pass = eventBy(history.events, 'pass', t);
-  if (pass?.pos && focusCue === 'compare_speeds_at_pass') {
+  const passCue = focusCue === 'compare_speeds_at_pass' || focusCue === 'compare_average_at_pass';
+  if (pass?.pos && passCue && pass.t > 0) {
     const x = cam.toX(pass.pos.x);
     drawLine(ctx, x, roadY - 2 * LANE_PX - 4, x, roadY + 2 * LANE_PX + 4, theme.marker, {
       lineWidth: 2,
     });
+    const text =
+      focusCue === 'compare_average_at_pass'
+        ? `average v: ${names.A} ${(pass.pos.x / pass.t).toFixed(1)}, ${names.B} ${((pass.pos.x - q.initialGap) / pass.t).toFixed(1)} m/s`
+        : `side by side: ${names.A} ${Number(pass.data?.speedA).toFixed(1)}, ${names.B} ${Number(pass.data?.speedB).toFixed(1)} m/s`;
     drawLabel(
       ctx,
-      `side by side: ${names.A} ${Number(pass.data?.speedA).toFixed(1)}, ${names.B} ${Number(pass.data?.speedB).toFixed(1)} m/s`,
+      text,
       Math.min(Math.max(x, 130), width - 130),
       roadY - 2 * LANE_PX - 18,
       theme.marker,

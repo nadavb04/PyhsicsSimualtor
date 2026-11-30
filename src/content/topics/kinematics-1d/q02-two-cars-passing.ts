@@ -40,6 +40,53 @@ export const twoCarsPassing: PhysicsQuestion = {
   visualOverlays: { showVelocityVector: true, showStrobeDots: true, showLiveVTGraph: true },
   subQuestions: [
     {
+      // Added before the original part (a); a distinct id keeps saved progress on 'a'/'b' valid.
+      id: 'avg',
+      prompt: {
+        en: 'At the moment Car B passes Car A, how do the two cars’ average velocities (from the green light until then) compare?',
+        he: 'ברגע שבו מכונית B חולפת על פני מכונית A, איך משוות המהירויות הממוצעות של שתי המכוניות (מהרגע שהאור התחלף לירוק ועד אז)?',
+      },
+      visualFocusCue: 'compare_average_at_pass',
+      options: [
+        {
+          id: 'equal',
+          text: {
+            en: 'They are equal',
+            he: 'הן שוות',
+          },
+          isCorrect: true,
+          feedback: {
+            en: 'Right! Average velocity is displacement divided by elapsed time. Both cars started side by side at the green light and are side by side again at the pass, so they covered the same displacement in the same time. Read the yellow label: the two averages match, even though B started from rest.',
+            he: 'נכון! מהירות ממוצעת היא העתק חלקי הזמן שחלף. שתי המכוניות התחילו זו לצד זו ברגע שהאור התחלף לירוק, והן שוב זו לצד זו ברגע העקיפה, ולכן הן עברו אותו העתק באותו זמן. קראו את התווית הצהובה: שתי המהירויות הממוצעות שוות, אף ש-B התחילה ממנוחה.',
+          },
+        },
+        {
+          id: 'a-higher',
+          text: {
+            en: 'A’s is higher, since A was faster for most of the trip',
+            he: 'של A גבוהה יותר, כי A הייתה מהירה יותר ברוב הדרך',
+          },
+          isCorrect: false,
+          feedback: {
+            en: 'A was faster at first, but B was faster afterwards and made up the whole difference. Average velocity only depends on displacement and time: both cars went from the same start point to the same pass point in the same time. Read the yellow label.',
+            he: 'בהתחלה A הייתה מהירה יותר, אבל אחר כך B הייתה מהירה יותר וסגרה את כל הפער. מהירות ממוצעת תלויה רק בהעתק ובזמן: שתי המכוניות עברו מאותה נקודת התחלה לאותה נקודת עקיפה באותו זמן. קראו את התווית הצהובה.',
+          },
+        },
+        {
+          id: 'b-higher',
+          text: {
+            en: 'B’s is higher, since B is the faster car at the pass',
+            he: 'של B גבוהה יותר, כי B היא המכונית המהירה יותר ברגע העקיפה',
+          },
+          isCorrect: false,
+          feedback: {
+            en: 'That mixes up average velocity with velocity at one instant. B’s speed right now doesn’t tell you its average. Both cars covered the same displacement in the same time, so their averages are equal. Read the yellow label.',
+            he: 'כאן יש בלבול בין מהירות ממוצעת למהירות ברגע מסוים. המהירות של B ברגע הזה לא מספרת מה הממוצע שלה. שתי המכוניות עברו אותו העתק באותו זמן, ולכן המהירויות הממוצעות שלהן שוות. קראו את התווית הצהובה.',
+          },
+        },
+      ],
+    },
+    {
       id: 'a',
       prompt: {
         en: 'At the exact instant Car B draws level with Car A, do the two cars have the same speed?',
@@ -67,8 +114,8 @@ export const twoCarsPassing: PhysicsQuestion = {
           },
           isCorrect: true,
           feedback: {
-            en: 'Yes! Both cars covered the same distance in the same time, so their average speeds match. A held its speed the whole way, while B started from 0, so B must end at twice A’s speed for its average to equal A’s. Same position doesn’t mean same velocity.',
-            he: 'כן! שתי המכוניות עברו אותו מרחק באותו זמן, ולכן המהירויות הממוצעות שלהן שוות. A שמרה על מהירותה כל הדרך, ואילו B התחילה מ-0, ולכן B חייבת להגיע למהירות כפולה משל A כדי שהממוצע שלה יהיה שווה לשל A. אותו מיקום לא אומר אותה מהירות.',
+            en: 'Yes! As you found in part (a), both cars covered the same distance in the same time, so their average speeds match. A held its speed the whole way, while B started from 0, so B must end at twice A’s speed for its average to equal A’s. Same position doesn’t mean same velocity.',
+            he: 'כן! כפי שמצאתם בסעיף א, שתי המכוניות עברו אותו מרחק באותו זמן, ולכן המהירויות הממוצעות שלהן שוות. A שמרה על מהירותה כל הדרך, ואילו B התחילה מ-0, ולכן B חייבת להגיע למהירות כפולה משל A כדי שהממוצע שלה יהיה שווה לשל A. אותו מיקום לא אומר אותה מהירות.',
           },
         },
         {
@@ -98,8 +145,8 @@ export const twoCarsPassing: PhysicsQuestion = {
           text: { en: 'At the moment B overtook A', he: 'ברגע ש-B עקפה את A' },
           isCorrect: false,
           feedback: {
-            en: 'At the pass B was already twice as fast (part a). Watch the graph: the pink line crosses the blue one well before the cars are side by side.',
-            he: 'ברגע העקיפה B כבר הייתה מהירה פי שניים (סעיף א). הסתכלו על הגרף: הקו הוורוד חוצה את הקו הכחול הרבה לפני שהמכוניות זו לצד זו.',
+            en: 'At the pass B was already twice as fast (part b). Watch the graph: the pink line crosses the blue one well before the cars are side by side.',
+            he: 'ברגע העקיפה B כבר הייתה מהירה פי שניים (סעיף ב). הסתכלו על הגרף: הקו הוורוד חוצה את הקו הכחול הרבה לפני שהמכוניות זו לצד זו.',
           },
         },
         {
