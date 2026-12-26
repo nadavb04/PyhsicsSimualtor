@@ -2,10 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { trackFirstPrediction } from '@/analytics';
 import { routes } from '@/router';
 import { useLocaleStore } from '@/state/localeStore';
 import { useProgressStore } from '@/state/progressStore';
 import { TOPICS } from '@/content';
+
+vi.mock('@/analytics', () => ({ trackFirstPrediction: vi.fn() }));
 
 const QUESTION_URL = '/topic/kinematics-1d/stone-thrown-upward';
 
@@ -16,6 +19,7 @@ function renderAt(url: string) {
 
 describe('QuestionScreen prediction loop', () => {
   beforeEach(() => {
+    vi.mocked(trackFirstPrediction).mockClear();
     useProgressStore.getState().resetProgress();
     useLocaleStore.getState().setLocale('en');
     // jsdom has no canvas; the controller tolerates a null context.
@@ -50,6 +54,12 @@ describe('QuestionScreen prediction loop', () => {
 
     await user.click(screen.getByRole('radio', { name: /only goes up/i }));
     await user.click(screen.getByRole('button', { name: /lock in/i }));
+    expect(trackFirstPrediction).toHaveBeenCalledWith({
+      topicId: 'kinematics-1d',
+      questionId: 'stone-thrown-upward',
+      partId: TOPICS[0]!.questions[0]!.subQuestions[0]!.id,
+      result: 'incorrect',
+    });
     await user.click(screen.getByRole('button', { name: /skip to result/i }));
     expect(await screen.findByText(/not quite/i)).toBeInTheDocument();
     expect(screen.getByTestId('total-score')).toHaveTextContent('0');
@@ -60,6 +70,7 @@ describe('QuestionScreen prediction loop', () => {
     await user.click(screen.getByRole('button', { name: /lock in/i }));
     await user.click(screen.getByRole('button', { name: /skip to result/i }));
     expect(await screen.findByText(/\+5 pts/)).toBeInTheDocument();
+    expect(trackFirstPrediction).toHaveBeenCalledTimes(1);
   });
 
   it('shows not-found for an unknown question', () => {

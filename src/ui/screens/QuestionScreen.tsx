@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { trackFirstPrediction } from '@/analytics';
 import { activeGhost, getQuestion, initialParams, subQuestionKey } from '@/content';
 import { pickPraise } from '@/content/praise';
 import type { PhysicsQuestion, SliderParam, SubQuestion } from '@/content/schema';
@@ -159,6 +160,15 @@ function SubQuestionRunner({
   };
 
   const submit = () => {
+    if (flow.phase !== 'explore' || !flow.selectedOptionId) return;
+    if (!practice && flow.attempts === 0) {
+      trackFirstPrediction({
+        topicId,
+        questionId: question.id,
+        partId: sub.id,
+        result: flow.selectedOptionId === correctOptionId ? 'correct' : 'incorrect',
+      });
+    }
     dispatch({ type: 'submit' });
     sim.controls.restart();
   };

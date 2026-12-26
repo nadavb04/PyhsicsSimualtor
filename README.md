@@ -45,6 +45,16 @@ src/
 
 The GitHub Actions workflow [.github/workflows/deploy.yml](.github/workflows/deploy.yml) deploys `main` to GitHub Pages, building with `BASE_PATH=/<repo-name>/`. Before the first deploy, enable it once under **Settings → Pages → Source: GitHub Actions**. CI ([ci.yml](.github/workflows/ci.yml)) runs lint, format check, typecheck, tests, build, and the Playwright smoke tests.
 
+### Aggregate analytics
+
+Add the published site to [Umami](https://docs.umami.is/docs/collect-data). In GitHub under **Settings → Secrets and variables → Actions → Variables**, set `VITE_UMAMI_SCRIPT_URL` to the script's `src` and `VITE_UMAMI_WEBSITE_ID` to its `data-website-id`. Redeploy with the **Deploy to GitHub Pages** workflow. Both values are public tracker configuration. Analytics stays off until both are set.
+
+- **Visits.** Umami's Overview shows visit sessions and pageviews. The app sends one pageview per full load, including reloads, while navigation inside the app stays within that pageview.
+- **Question success.** Under **Events**, filter `first-prediction` by `topicId` and `questionId`, and optionally by `partId`. In **Properties**, use the `result` counts to divide correct predictions by all recorded predictions. Each unsolved part contributes its first submission each time it is opened. In-place retries and replays of already solved parts are excluded.
+- **PWA installs.** `pwa-first-standalone-launch` estimates how many app installs have been opened, once per browser storage profile. `pwa-install-signal` counts browser-reported install signals where supported. The two counts can overlap.
+
+The app sends question IDs and correctness without names, emails, student IDs, or answer selections. Umami groups visits using its [standard session handling](https://docs.umami.is/docs/sessions). Reports start after analytics is enabled.
+
 ## Status
 
 - ✅ Infrastructure: engine, renderer, prediction loop, scoring, persistence, Hebrew/English.
