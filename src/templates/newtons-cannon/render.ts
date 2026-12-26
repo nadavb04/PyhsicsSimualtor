@@ -1,7 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { History, Vec2 } from '@/engine/types';
 import type { Camera } from '@/render/camera';
-import { clear, drawArrow, drawDot, drawLabel, drawLine, drawRing } from '@/render/primitives';
+import { clear, drawDot, drawLabel, drawLine, drawRing } from '@/render/primitives';
 import type { FrameData, RenderContext } from '../types';
 import { drawLabelRow, eventBy } from '../shared';
 import {
@@ -164,7 +165,7 @@ export function renderNewtonsCannon(rc: RenderContext, frame: FrameData<NewtonsC
 
   if (flying && overlays.showVelocityVector && speed > 0) {
     const len = (45 * speed) / 8000;
-    drawArrow(ctx, bp.x, bp.y, (ball.vel.x / speed) * len, -(ball.vel.y / speed) * len, {
+    vector(rc, bp.x, bp.y, (ball.vel.x / speed) * len, -(ball.vel.y / speed) * len, {
       color: theme.velocity,
       minLength: 4,
     });
@@ -172,7 +173,7 @@ export function renderNewtonsCannon(rc: RenderContext, frame: FrameData<NewtonsC
   if (flying && overlays.showAccelerationVector) {
     const g = gravityAt(r);
     const len = (30 * g) / 9.8;
-    drawArrow(ctx, bp.x, bp.y, (-ball.pos.x / r) * len, (ball.pos.y / r) * len, {
+    vector(rc, bp.x, bp.y, (-ball.pos.x / r) * len, (ball.pos.y / r) * len, {
       color: theme.acceleration,
     });
     if (focusCue === 'show_fall_line') {
@@ -186,6 +187,7 @@ export function renderNewtonsCannon(rc: RenderContext, frame: FrameData<NewtonsC
       );
     }
   }
+  rc.diagram?.point(bp.x, bp.y, theme.body);
   drawDot(ctx, bp.x, bp.y, BALL_RADIUS, theme.body);
 
   // Readouts: physical time (sped up), speed, and the lap counter.

@@ -1,14 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, resampleEvery, sampleAt } from '@/engine/recorder';
 import type { History } from '@/engine/types';
 import type { Camera } from '@/render/camera';
-import {
-  clear,
-  drawArrow,
-  drawDot,
-  drawHorizontalRuler,
-  drawLabel,
-  drawLine,
-} from '@/render/primitives';
+import { clear, drawDot, drawHorizontalRuler, drawLabel, drawLine } from '@/render/primitives';
 import type { FrameData, RenderContext } from '../types';
 import { drawClock } from '../shared';
 import { RUNNER_ID, readParams, type RunnerState } from './physics';
@@ -108,6 +102,7 @@ export function renderStrobeRunner(rc: RenderContext, frame: FrameData<RunnerSta
     const runner = findBody(sampleAt(lane.history, t), RUNNER_ID);
     if (!runner) continue;
     const x = cam.toX(runner.pos.x);
+    rc.diagram?.point(x, lane.y - 6, lane.color);
     drawDot(ctx, x, lane.y - 6, 5, lane === lanes[0] ? theme.bodyA : theme.ghost, lane.alpha);
     drawLine(ctx, x, lane.y - 2, x, lane.y + 10, lane === lanes[0] ? theme.bodyA : theme.ghost, {
       lineWidth: 3,
@@ -115,7 +110,7 @@ export function renderStrobeRunner(rc: RenderContext, frame: FrameData<RunnerSta
     });
     if (lane.label) drawLabel(ctx, `ghost: ${lane.label}`, 10, 40, theme.ghost);
     if (lane === lanes[0] && (overlays.showVelocityVector || focusCue === 'show_velocity_vector')) {
-      drawArrow(ctx, x, lane.y + 50, runner.vel.x * 6, 0, {
+      vector(rc, x, lane.y + 50, runner.vel.x * 6, 0, {
         color: theme.velocity,
         label: 'v',
         minLength: 4,

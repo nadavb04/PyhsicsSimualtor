@@ -1,8 +1,9 @@
+import { vector } from '@/render/diagram';
+import { drawArrow } from '@/render/primitives';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { BodySample } from '@/engine/types';
 import {
   clear,
-  drawArrow,
   drawBox,
   drawDot,
   drawHorizontalRuler,
@@ -59,6 +60,7 @@ export function renderCart(rc: RenderContext, frame: FrameData<CartState>): void
   const cart = findBody(sampleAt(history, t), CART_ID);
   if (!cart) return;
   const cx = cam.toX(cart.pos.x);
+  rc.diagram?.point(cx, trackY, theme.body);
   drawBox(ctx, cx, trackY, 26, 14, theme.body);
   drawDot(ctx, cx - 7, trackY + 8, 3, theme.structure);
   drawDot(ctx, cx + 7, trackY + 8, 3, theme.structure);
@@ -71,14 +73,14 @@ export function renderCart(rc: RenderContext, frame: FrameData<CartState>): void
   );
   const velScale = 70 / vMax;
   if (overlays.showVelocityVector || focusCue === 'show_velocity_vector') {
-    drawArrow(ctx, cx, trackY - 16, cart.vel.x * velScale, 0, {
+    vector(rc, cx, trackY - 16, cart.vel.x * velScale, 0, {
       color: theme.velocity,
       label: 'v',
       minLength: 4,
     });
   }
   if (overlays.showAccelerationVector) {
-    drawArrow(ctx, cx, trackY - 32, cart.acc.x * 22, 0, {
+    vector(rc, cx, trackY - 32, cart.acc.x * 22, 0, {
       color: theme.acceleration,
       label: 'a',
       minLength: 4,

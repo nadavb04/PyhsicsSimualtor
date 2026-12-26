@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { vectorFrom } from '@/templates/vector-arrows/physics';
-import { hitTest, layout } from './velocityDiagram';
+import { hitTest, layout } from '@/templates/vector-arrows/velocity';
 
 it('keeps the change vector intact and its tip clear at every preset angle', () => {
   for (let angle = -180; angle <= 180; angle += 45) {

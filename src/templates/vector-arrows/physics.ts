@@ -85,3 +85,15 @@ export const vectorArrowsPhysics: PhysicsModel<BaseSimState> = {
   isFinished: (state) => state.t >= RUN_DURATION,
   maxDuration: () => RUN_DURATION + 1,
 };
+
+export function velocityPair(p: VectorArrowsParams, cue: string, progress: number) {
+  const before = vectorFrom(p.beforeSpeed, p.beforeAngle);
+  const turning = cue === 'turn_change' || cue === 'preview_turn';
+  const speed =
+    cue === 'turn_change'
+      ? p.afterSpeed
+      : p.beforeSpeed + (p.afterSpeed - p.beforeSpeed) * progress;
+  const angle = turning ? p.beforeAngle + (p.afterAngle - p.beforeAngle) * progress : p.afterAngle;
+  const after = vectorFrom(speed, angle);
+  return { before, after };
+}

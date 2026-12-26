@@ -1,8 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { BodySample } from '@/engine/types';
 import {
   clear,
-  drawArrow,
   drawBox,
   drawDot,
   drawHorizontalRuler,
@@ -85,7 +85,7 @@ export function renderChase(rc: RenderContext, frame: FrameData<ChaseState>): vo
       ctx,
       `gap ${Math.max(0, gap).toFixed(1)} m`,
       (pa.x + pb.x) / 2,
-      roadY - 2 * LANE_PX - 18,
+      roadY - 2 * LANE_PX - 40,
       theme.reference,
       { align: 'center' },
     );
@@ -109,8 +109,11 @@ export function renderChase(rc: RenderContext, frame: FrameData<ChaseState>): vo
   }
 
   // Bodies.
+  rc.diagram?.point(pa.x - (bus ? 0 : 11), pa.y, color[A_ID]!);
+  rc.diagram?.point(pb.x + (bus ? 17 : -11), pb.y, color[B_ID]!);
   if (bus) {
     // The tracked point is the bus door at its rear; the body extends ahead of it.
+
     drawBox(ctx, pb.x + 17, pb.y, 34, 15, color[B_ID]!);
     drawDot(ctx, pa.x, pa.y, 7, color[A_ID]!);
   } else {
@@ -151,12 +154,12 @@ export function renderChase(rc: RenderContext, frame: FrameData<ChaseState>): vo
   if (overlays.showVelocityVector || focusCue === 'show_velocity_vector') {
     const vMax = Math.max(q.speedA, q.accelB * tEnd, 1);
     const scale = 46 / vMax;
-    drawArrow(ctx, pa.x, pa.y - 11, a.vel.x * scale, 0, { color: theme.velocity, minLength: 4 });
-    drawArrow(ctx, pb.x, pb.y + 11, b.vel.x * scale, 0, { color: theme.velocity, minLength: 4 });
+    vector(rc, pa.x, pa.y - 11, a.vel.x * scale, 0, { color: theme.velocity, minLength: 4 });
+    vector(rc, pb.x, pb.y + 11, b.vel.x * scale, 0, { color: theme.velocity, minLength: 4 });
   }
 
   // Live v(t) graph in the sky above the road.
-  const graphBottom = roadY - 2 * LANE_PX - 32;
+  const graphBottom = roadY - 2 * LANE_PX - (focusCue === 'show_gap' ? 54 : 32);
   if (overlays.showLiveVTGraph && graphBottom > 70) {
     const rect = { x: 8, y: 30, w: width - 16, h: Math.min(130, graphBottom - 30) };
     const domain = {
@@ -165,6 +168,7 @@ export function renderChase(rc: RenderContext, frame: FrameData<ChaseState>): vo
       minY: 0,
       maxY: Math.max(q.speedA, q.accelB * tEnd) * 1.1,
     };
+    rc.diagram?.graph(rect, theme.text);
     drawMiniGraph(
       ctx,
       rect,

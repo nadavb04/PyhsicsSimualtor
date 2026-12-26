@@ -1,3 +1,4 @@
+import type { Diagram } from '@/render/diagram';
 import type { RunStatus } from '@/engine/loop';
 import type {
   BaseSimState,
@@ -12,6 +13,7 @@ import type { Camera } from '@/render/camera';
 import type { Theme } from '@/render/theme';
 
 export interface RenderContext {
+  diagram?: Diagram;
   ctx: CanvasRenderingContext2D;
   camera: Camera;
   theme: Theme;

@@ -176,6 +176,31 @@ test.describe('every Vectors question', () => {
   }
 });
 
+test('inspect the velocity diagram without revealing the change before prediction', async ({
+  page,
+}) => {
+  await page.goto('/#/topic/vectors/change-in-velocity');
+  const stage = page.getByTestId('sim-stage');
+  const change = stage.getByRole('button', { name: /Change/ });
+  await expect(change).toHaveCount(0);
+  await stage.getByRole('button', { name: /Before/ }).tap();
+  await expect(stage.locator('[aria-live]')).toContainText('מהירות המכונית');
+  await stage.getByRole('button', { name: /איך לקרוא/ }).tap();
+  await expect(stage.locator('#diagram-help')).toBeVisible();
+  await page.locator('header button').tap();
+  await expect(stage.locator('#diagram-help')).toContainText('Starting velocity');
+  await stage.getByRole('button', { name: 'Close' }).tap();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeDisabled();
+  await page.getByRole('radio').first().click();
+  await page.getByRole('button', { name: /lock in/i }).click();
+  await page.getByRole('button', { name: /skip to result/i }).click();
+  await expect(change).toBeVisible();
+  const canvas = stage.locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.tap({ position: { x: box.width * 0.7, y: box.height / 2 + 40 } });
+  await expect(change).toHaveAttribute('aria-pressed', 'true');
+});
+
 const QUESTION_IDS = [
   'stone-thrown-upward',
   'two-cars-passing',
@@ -187,6 +212,8 @@ const QUESTION_IDS = [
   'heavy-vs-light',
   'reading-vt-graph',
   'valley-track-race',
+  'thrown-sideways',
+  'newtons-cannon',
 ];
 
 test.describe('every Topic 1 question', () => {

@@ -1,13 +1,7 @@
+import { vector } from '@/render/diagram';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { BodySample } from '@/engine/types';
-import {
-  clear,
-  drawArrow,
-  drawDot,
-  drawLabel,
-  drawLine,
-  drawVerticalRuler,
-} from '@/render/primitives';
+import { clear, drawDot, drawLabel, drawLine, drawVerticalRuler } from '@/render/primitives';
 import type { FrameData, RenderContext } from '../types';
 import { drawClock, drawStrobeTrail } from '../shared';
 import { A_ID, B_ID, readParams, type FreeFallPairState } from './physics';
@@ -84,19 +78,20 @@ export function renderFreeFallPair(rc: RenderContext, frame: FrameData<FreeFallP
   ] as const) {
     const x = colX[id]!;
     const y = cam.toY(ball.pos.y) - (ball.pos.y <= 0 ? BALL_RADIUS : 0);
+    rc.diagram?.point(x, y, color[id]!);
     drawDot(ctx, x, y, BALL_RADIUS, color[id]!);
     if (t === 0) {
-      drawLabel(ctx, name, x + (id === A_ID ? -12 : 12), y - 20, color[id]!, {
+      drawLabel(ctx, name, x + (id === A_ID ? -12 : 12), Math.max(12, y - 20), color[id]!, {
         align: id === A_ID ? 'right' : 'left',
       });
     }
     const flying = ball.pos.y > 0;
     if (flying && (overlays.showVelocityVector || focusCue === 'show_velocity_vector')) {
-      drawArrow(ctx, x, y, 0, -ball.vel.y * velScale, { color: theme.velocity, minLength: 4 });
+      vector(rc, x, y, 0, -ball.vel.y * velScale, { color: theme.velocity, minLength: 4 });
     }
     if (flying && overlays.showAccelerationVector) {
       const ax = x + (id === A_ID ? -12 : 12);
-      drawArrow(ctx, ax, y, 0, -ball.acc.y * accScale, { color: theme.acceleration });
+      vector(rc, ax, y, 0, -ball.acc.y * accScale, { color: theme.acceleration });
       if (focusCue === 'compare_accelerations') {
         drawLabel(
           ctx,

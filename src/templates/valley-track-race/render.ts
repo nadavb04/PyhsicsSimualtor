@@ -1,6 +1,7 @@
+import { vector } from '@/render/diagram';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { BodySample } from '@/engine/types';
-import { clear, drawArrow, drawDot, drawLabel, drawLine } from '@/render/primitives';
+import { clear, drawDot, drawLabel, drawLine } from '@/render/primitives';
 import type { FrameData, RenderContext } from '../types';
 import { drawClock, drawStrobeTrail, eventBy } from '../shared';
 import {
@@ -80,10 +81,11 @@ export function renderValleyRace(rc: RenderContext, frame: FrameData<RaceState>)
     const m = findBody(snap, id);
     if (!m) continue;
     const p = toScreen(m);
+    rc.diagram?.point(p.x, p.y, color[id]!);
     drawDot(ctx, p.x, p.y, MARBLE_PX, color[id]!);
     const rolling = m.pos.x < COURSE_LENGTH;
     if (rolling && (overlays.showVelocityVector || focusCue === 'show_velocity_vector')) {
-      drawArrow(ctx, p.x, p.y, m.vel.x * vScale, -m.vel.y * vScale, {
+      vector(rc, p.x, p.y, m.vel.x * vScale, -m.vel.y * vScale, {
         color: theme.velocity,
         minLength: 4,
       });

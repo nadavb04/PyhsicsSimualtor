@@ -49,5 +49,5 @@ export function useSimulation({ onFinished, ...config }: UseSimulationOptions) {
     [controller],
   );
 
-  return { canvasRef, status, controls };
+  return { canvasRef, status, controls, diagram: controller.diagram };
 }

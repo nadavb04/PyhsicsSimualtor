@@ -1,8 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, resampleEvery, sampleAt } from '@/engine/recorder';
 import type { BodySample, History, SimEvent } from '@/engine/types';
 import {
   clear,
-  drawArrow,
   drawDot,
   drawLabel,
   drawLine,
@@ -154,6 +154,7 @@ export function renderVerticalThrow(rc: RenderContext, frame: FrameData<Vertical
   const velScale = (0.22 * stageH) / Math.max(maxSpeed, 5);
   const accScale = (0.12 * stageH) / q.gravity;
 
+  rc.diagram?.point(x, y, theme.body);
   drawDot(ctx, x, y, STONE_RADIUS, theme.body);
 
   // Once landed the stone is at rest on the ground: no flight vectors.
@@ -161,14 +162,14 @@ export function renderVerticalThrow(rc: RenderContext, frame: FrameData<Vertical
   const inFlight = frame.status !== 'finished';
   const showVel = inFlight && (overlays.showVelocityVector || focusCue === 'show_velocity_vector');
   if (showVel) {
-    drawArrow(ctx, x - 4, y, 0, -stone.vel.y * velScale, {
+    vector(rc, x - 4, y, 0, -stone.vel.y * velScale, {
       color: theme.velocity,
       label: 'v',
       minLength: 4,
     });
   }
   if (inFlight && overlays.showAccelerationVector) {
-    drawArrow(ctx, x + 12, y, 0, -stone.acc.y * accScale, {
+    vector(rc, x + 12, y, 0, -stone.acc.y * accScale, {
       color: theme.acceleration,
       label: 'a',
     });

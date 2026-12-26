@@ -186,15 +186,13 @@ function SubQuestionRunner({
 
   return (
     <div className="flex h-full flex-col">
-      {/* Figure stays LTR/English: canvas text inherits direction from its element. */}
-      <div
-        dir="ltr"
-        data-testid="sim-stage"
-        className="relative h-[46dvh] min-h-56 shrink-0 border-b border-slate-800"
-      >
-        <SimulationStage canvasRef={sim.canvasRef} label={t.simulationAria(tr(question.title))} />
-        <VectorLegend question={question} />
-      </div>
+      <SimulationStage
+        canvasRef={sim.canvasRef}
+        label={t.simulationAria(tr(question.title))}
+        question={question}
+        diagram={sim.diagram}
+        redraw={sim.controls.redraw}
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto max-w-xl space-y-4 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -252,17 +250,6 @@ function SubQuestionRunner({
           </section>
         </div>
       </div>
-    </div>
-  );
-}
-
-function VectorLegend({ question }: { question: PhysicsQuestion }) {
-  const o = question.visualOverlays;
-  if (!o.showVelocityVector && !o.showAccelerationVector) return null;
-  return (
-    <div className="pointer-events-none absolute bottom-2 left-2 flex gap-3 rounded-lg bg-slate-950/70 px-2 py-1 text-xs font-semibold">
-      {o.showVelocityVector && <span className="text-velocity">→ velocity</span>}
-      {o.showAccelerationVector && <span className="text-acceleration">→ acceleration</span>}
     </div>
   );
 }

@@ -1,8 +1,11 @@
-﻿import type { BaseSimState, Bounds, Params, Vec2 } from '@/engine/types';
-import { clear, drawArrow, drawDot, drawLine, drawLabel } from '@/render/primitives';
+import { vector, type Item } from '@/render/diagram';
+import { renderVelocity } from './velocity';
+import type { BaseSimState, Bounds, Params, Vec2 } from '@/engine/types';
+import { clear, drawDot, drawLine, drawLabel } from '@/render/primitives';
 import { drawLabelRow } from '../shared';
 import type { FrameData, RenderContext } from '../types';
 import {
+  velocityPair,
   addVectors,
   readParams,
   REFERENCE_CURRENT,
@@ -66,13 +69,21 @@ export function vectorArrowsBounds(params: Params): Bounds {
   }
 }
 
-function arrow(rc: RenderContext, start: Vec2, v: Vec2, color: string, lineWidth = 3): void {
+function arrow(
+  rc: RenderContext,
+  key: Item,
+  start: Vec2,
+  v: Vec2,
+  color: string,
+  lineWidth = 3,
+): void {
   const { x, y } = rc.camera.toScreen(start);
-  drawArrow(rc.ctx, x, y, v.x * rc.camera.scale, -v.y * rc.camera.scale, { color, lineWidth });
+  vector(rc, x, y, v.x * rc.camera.scale, -v.y * rc.camera.scale, { color, lineWidth }, key);
 }
 
 function segment(
   rc: RenderContext,
+  key: Item,
   start: Vec2,
   end: Vec2,
   color: string,
@@ -80,11 +91,13 @@ function segment(
 ): void {
   const a = rc.camera.toScreen(start);
   const b = rc.camera.toScreen(end);
+  rc.diagram?.path(key, color, a.x, a.y, b.x - a.x, b.y - a.y);
   drawLine(rc.ctx, a.x, a.y, b.x, b.y, color, options);
 }
 
-function marker(rc: RenderContext, point: Vec2, color: string, radius = 5): void {
+function marker(rc: RenderContext, point: Vec2, color: string, radius = 5, key?: Item): void {
   const { x, y } = rc.camera.toScreen(point);
+  if (key) rc.diagram?.point(x, y, color, key);
   drawDot(rc.ctx, x, y, radius, color);
 }
 
@@ -102,12 +115,12 @@ function drawDrone(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
 
   if (progress > 0 && cue === 'sum_length') {
     const aligned = vectorFrom(p.magnitudeA + p.magnitudeB, p.angleA);
-    segment(rc, ORIGIN, aligned, theme.ghost, { dash: [5, 5] });
+    segment(rc, 'Reference', ORIGIN, aligned, theme.ghost, { dash: [5, 5] });
     drawLabel(ctx, `Aligned: ${number(vectorMagnitude(aligned))} N`, 12, 66, theme.ghost);
   }
   marker(rc, ORIGIN, theme.body);
-  arrow(rc, ORIGIN, a, theme.bodyA, 5);
-  arrow(rc, a, b, theme.acceleration);
+  arrow(rc, 'Thrust', ORIGIN, a, theme.bodyA, 5);
+  arrow(rc, 'Wind', a, b, theme.acceleration);
   drawLabelRow(
     ctx,
     [
@@ -118,7 +131,7 @@ function drawDrone(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
     18,
   );
   if (progress > 0) {
-    arrow(rc, ORIGIN, sum, theme.reference);
+    arrow(rc, 'Sum', ORIGIN, sum, theme.reference);
     drawLabel(ctx, `Combined push: ${number(vectorMagnitude(sum))} N`, 12, 42, theme.reference);
   }
 }
@@ -131,12 +144,12 @@ function drawTrail(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
   const [first, other] = p.routeOrder === 0 ? [east, north] : [north, east];
   const closed = cue === 'closed_loop';
 
-  segment(rc, ORIGIN, first, theme.bodyA, { lineWidth: 3 });
-  segment(rc, first, pavilion, theme.bodyA, { lineWidth: 3 });
+  segment(rc, 'Route', ORIGIN, first, theme.bodyA, { lineWidth: 3 });
+  segment(rc, 'Route', first, pavilion, theme.bodyA, { lineWidth: 3 });
   if (closed || progress > 0) {
     const options = closed ? { lineWidth: 3 } : { dash: [5, 5], lineWidth: 2 };
-    segment(rc, ORIGIN, other, theme.ghost, options);
-    segment(rc, other, pavilion, theme.ghost, options);
+    segment(rc, 'Alternate', ORIGIN, other, theme.ghost, options);
+    segment(rc, 'Alternate', other, pavilion, theme.ghost, options);
   }
 
   marker(rc, pavilion, theme.marker);
@@ -155,7 +168,13 @@ function drawTrail(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
     const length = vectorMagnitude(leg);
     if (remaining <= length || i === route.length - 1) {
       const fraction = Math.min(remaining / length, 1);
-      marker(rc, addVectors(start, { x: fraction * leg.x, y: fraction * leg.y }), theme.body);
+      marker(
+        rc,
+        addVectors(start, { x: fraction * leg.x, y: fraction * leg.y }),
+        theme.body,
+        5,
+        'object',
+      );
       break;
     }
     remaining -= length;
@@ -174,7 +193,7 @@ function drawTrail(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
   }
   if (progress >= 0.8) {
     const displacement = closed ? ORIGIN : pavilion;
-    arrow(rc, ORIGIN, displacement, theme.reference, 4);
+    arrow(rc, 'Shift', ORIGIN, displacement, theme.reference, 4);
     drawLabel(
       ctx,
       `Displacement: ${number(vectorMagnitude(displacement))} blocks`,
@@ -189,13 +208,13 @@ function drawComponents(rc: RenderContext, p: VectorArrowsParams, cue: string, p
   const { ctx, theme } = rc;
   const startAngle = cue === 'horizontal_component' ? 0 : p.tiltAngle;
   const v = vectorFrom(p.fixedLength, startAngle + (p.tiltAngle - startAngle) * progress);
-  arrow(rc, ORIGIN, v, theme.reference);
+  arrow(rc, 'Push', ORIGIN, v, theme.reference);
   drawLabel(ctx, `Full push: ${number(p.fixedLength)} N`, 12, 18, theme.reference);
 
   if (progress > 0) {
     const foot = { x: v.x, y: 0 };
-    segment(rc, ORIGIN, foot, theme.bodyA, { lineWidth: 3 });
-    segment(rc, foot, v, theme.acceleration, { dash: [5, 4], lineWidth: 3 });
+    arrow(rc, 'Horizontal', ORIGIN, foot, theme.bodyA);
+    arrow(rc, 'Vertical', foot, { x: 0, y: v.y }, theme.acceleration);
     drawLabelRow(
       ctx,
       [
@@ -223,11 +242,11 @@ function drawKayak(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
   if (progress > 0) {
     const compare = { x: reference.landing.x * elapsed, y: reference.landing.y * elapsed };
     const kayak = { x: crossing.landing.x * elapsed, y: crossing.landing.y * elapsed };
-    segment(rc, ORIGIN, compare, theme.ghost, { dash: [5, 5], lineWidth: 2 });
-    segment(rc, ORIGIN, kayak, theme.reference, { lineWidth: 3 });
+    segment(rc, 'Reference', ORIGIN, compare, theme.ghost, { dash: [5, 5], lineWidth: 2 });
+    segment(rc, 'Kayak', ORIGIN, kayak, theme.reference, { lineWidth: 3 });
     marker(rc, compare, theme.ghost, 4);
     marker(rc, kayak, theme.reference);
-    arrow(rc, ORIGIN, addVectors(paddling, current), theme.reference, 2);
+    arrow(rc, 'Kayak', ORIGIN, addVectors(paddling, current), theme.reference, 2);
     drawLabelRow(
       ctx,
       [
@@ -254,27 +273,15 @@ function drawKayak(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
       18,
     );
   }
-  arrow(rc, ORIGIN, paddling, theme.bodyA);
-  arrow(rc, ORIGIN, current, theme.acceleration);
-}
-
-export function velocityPair(p: VectorArrowsParams, cue: string, progress: number) {
-  const before = vectorFrom(p.beforeSpeed, p.beforeAngle);
-  const turning = cue === 'turn_change' || cue === 'preview_turn';
-  const speed =
-    cue === 'turn_change'
-      ? p.afterSpeed
-      : p.beforeSpeed + (p.afterSpeed - p.beforeSpeed) * progress;
-  const angle = turning ? p.beforeAngle + (p.afterAngle - p.beforeAngle) * progress : p.afterAngle;
-  const after = vectorFrom(speed, angle);
-  return { before, after };
+  arrow(rc, 'Paddle', ORIGIN, paddling, theme.bodyA);
+  arrow(rc, 'Current', ORIGIN, current, theme.acceleration);
 }
 
 function drawVelocity(rc: RenderContext, p: VectorArrowsParams, cue: string, progress: number) {
   const { ctx, theme } = rc;
   const { before, after } = velocityPair(p, cue, progress);
-  arrow(rc, ORIGIN, before, theme.bodyA, 6);
-  arrow(rc, ORIGIN, after, theme.acceleration);
+  arrow(rc, 'Before', ORIGIN, before, theme.bodyA, 6);
+  arrow(rc, 'After', ORIGIN, after, theme.acceleration);
   drawLabelRow(
     ctx,
     [
@@ -287,7 +294,7 @@ function drawVelocity(rc: RenderContext, p: VectorArrowsParams, cue: string, pro
 
   if (progress > 0) {
     const change = addVectors(after, { x: -before.x, y: -before.y });
-    arrow(rc, before, change, theme.reference);
+    arrow(rc, 'Change', before, change, theme.reference);
     drawLabel(ctx, 'Change in velocity (after − before)', 12, 42, theme.reference);
   }
 }
@@ -300,9 +307,9 @@ function drawRope(rc: RenderContext, p: VectorArrowsParams, cue: string, progres
       : p.teamCPull;
   const { a, b, c, net } = ropePulls(p, cPull);
   marker(rc, ORIGIN, theme.body, 8);
-  arrow(rc, ORIGIN, a, theme.bodyA);
-  arrow(rc, ORIGIN, b, theme.acceleration);
-  if (cPull > 0) arrow(rc, ORIGIN, c, theme.velocity);
+  arrow(rc, 'A', ORIGIN, a, theme.bodyA);
+  arrow(rc, 'B', ORIGIN, b, theme.acceleration);
+  if (cPull > 0) arrow(rc, 'C', ORIGIN, c, theme.velocity);
   drawLabelRow(
     ctx,
     [
@@ -314,7 +321,7 @@ function drawRope(rc: RenderContext, p: VectorArrowsParams, cue: string, progres
     18,
   );
   if (progress > 0) {
-    arrow(rc, ORIGIN, net, theme.reference, 4);
+    arrow(rc, 'Net', ORIGIN, net, theme.reference, 4);
     drawLabel(ctx, `Net pull: ${number(vectorMagnitude(net))} N`, 12, 42, theme.reference);
   }
 }
@@ -322,6 +329,10 @@ function drawRope(rc: RenderContext, p: VectorArrowsParams, cue: string, progres
 export function renderVectorArrows(rc: RenderContext, frame: FrameData<BaseSimState>): void {
   const { ctx, theme, width, height } = rc;
   const p = readParams(frame.params);
+  if (p.scene === 5 && rc.diagram) {
+    renderVelocity(rc, frame);
+    return;
+  }
   const cue = frame.focusCue ?? '';
   const progress =
     frame.status === 'ready' && frame.previewResult ? 1 : Math.min(frame.state.t / RUN_DURATION, 1);

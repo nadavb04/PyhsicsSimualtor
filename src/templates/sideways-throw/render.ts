@@ -1,8 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, resampleEvery, sampleAt } from '@/engine/recorder';
 import type { BodySample } from '@/engine/types';
 import {
   clear,
-  drawArrow,
   drawDot,
   drawHorizontalRuler,
   drawLabel,
@@ -91,12 +91,12 @@ export function renderSidewaysThrow(rc: RenderContext, frame: FrameData<Sideways
     const y = s.pos.y <= 0 ? p.y - STONE_RADIUS : p.y;
     const flying = s.pos.y > 0;
     if (flying && focusCue === 'show_components') {
-      drawArrow(ctx, p.x, y, s.vel.x * velScale, 0, {
+      vector(rc, p.x, y, s.vel.x * velScale, 0, {
         color: theme.velocity,
         lineWidth: 2,
         minLength: 4,
       });
-      drawArrow(ctx, p.x, y, 0, -s.vel.y * velScale, { color: theme.velocity, lineWidth: 2 });
+      vector(rc, p.x, y, 0, -s.vel.y * velScale, { color: theme.velocity, lineWidth: 2 });
       drawLabel(
         ctx,
         `vx ${s.vel.x.toFixed(1)}`,
@@ -112,12 +112,21 @@ export function renderSidewaysThrow(rc: RenderContext, frame: FrameData<Sideways
         theme.velocity,
       );
     } else if (flying && overlays.showVelocityVector) {
-      drawArrow(ctx, p.x, y, s.vel.x * velScale, -s.vel.y * velScale, {
+      vector(rc, p.x, y, s.vel.x * velScale, -s.vel.y * velScale, {
         color: theme.velocity,
         minLength: 4,
       });
     }
-    drawDot(ctx, p.x, y, STONE_RADIUS, color[s.id]!);
+    rc.diagram?.point(p.x, y, color[s.id]!);
+    drawDot(
+      ctx,
+      p.x,
+      y,
+      s.id === B_ID && Math.abs(q.speedA - q.speedB) * t * cam.scale < STONE_RADIUS
+        ? STONE_RADIUS - 2
+        : STONE_RADIUS,
+      color[s.id]!,
+    );
   }
 
   drawClock(ctx, t, theme);

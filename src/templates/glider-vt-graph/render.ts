@@ -1,8 +1,8 @@
+import { vector } from '@/render/diagram';
 import { findBody, sampleAt } from '@/engine/recorder';
 import type { BodySample, History } from '@/engine/types';
 import {
   clear,
-  drawArrow,
   drawBox,
   drawHorizontalRuler,
   drawLabel,
@@ -107,6 +107,7 @@ export function renderGlider(rc: RenderContext, frame: FrameData<GliderState>): 
     const domain = { minX: 0, maxX: RUN_SECONDS, minY: -vAbs, maxY: vAbs };
     const points = seriesFrom(history, GLIDER_ID, t, (b) => b.vel.x);
     shadeArea(ctx, rect, domain, points, theme);
+    rc.diagram?.graph(rect, theme.text);
     drawMiniGraph(ctx, rect, domain, [{ points, color: theme.velocity }], {
       axisColor: theme.text,
       background: 'rgba(15, 23, 42, 0)',
@@ -152,17 +153,18 @@ export function renderGlider(rc: RenderContext, frame: FrameData<GliderState>): 
     }
   }
 
+  rc.diagram?.point(gx, trackY, theme.bodyA);
   drawBox(ctx, gx, trackY, 30, 12, theme.bodyA);
   const vMax = Math.max(Math.abs(q.initialVelocity), Math.abs(velocityAt(q, RUN_SECONDS)), 1);
   if (overlays.showVelocityVector || focusCue === 'show_velocity_vector') {
-    drawArrow(ctx, gx, trackY - 14, (glider.vel.x * 60) / vMax, 0, {
+    vector(rc, gx, trackY - 14, (glider.vel.x * 60) / vMax, 0, {
       color: theme.velocity,
       label: 'v',
       minLength: 4,
     });
   }
   if (overlays.showAccelerationVector) {
-    drawArrow(ctx, gx, trackY - 28, q.acceleration * 22, 0, {
+    vector(rc, gx, trackY - 28, q.acceleration * 22, 0, {
       color: theme.acceleration,
       label: 'a',
       minLength: 4,

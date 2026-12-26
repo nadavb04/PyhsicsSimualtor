@@ -1,3 +1,4 @@
+import { Diagram } from '@/render/diagram';
 /**
  * Imperative bridge between React and the engine: owns the runner, the
  * requestAnimationFrame loop and the canvas. React talks to it via the
@@ -28,6 +29,7 @@ function sameParams(a: Params, b: Params): boolean {
 }
 
 export class SimulationController {
+  readonly diagram = new Diagram();
   private config: SimulationConfig;
   private runner: SimulationRunner<BaseSimState>;
   private ghostRun: GhostRun | undefined;
@@ -206,8 +208,16 @@ export class SimulationController {
       template.worldBounds(params),
       this.ghostRun ? template.worldBounds(this.ghostRun.params) : undefined,
     );
+    this.diagram.begin();
     template.render(
-      { ctx, camera: fitCamera(bounds, width, height), theme: this.theme, width, height },
+      {
+        diagram: this.diagram,
+        ctx,
+        camera: fitCamera(bounds, width, height),
+        theme: this.theme,
+        width,
+        height,
+      },
       {
         state: this.runner.state,
         params: this.runner.params,
@@ -219,6 +229,7 @@ export class SimulationController {
         ...(this.ghostRun ? { ghost: this.ghostRun } : {}),
       },
     );
+    this.diagram.finish(ctx);
     // Coordinate key on every scene: bottom-right, clear of the legend (bottom-left) and rulers (right edge).
     drawAxisUnitVectors(ctx, width - 80, height - 10, this.theme.text);
   }
