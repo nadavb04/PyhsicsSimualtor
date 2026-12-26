@@ -12,6 +12,7 @@ export const routes = [
     element: <AppShell />,
     children: [
       { index: true, element: <TopicList /> },
+      { path: 'preview/visualization', lazy: () => import('./ui/preview/VisualizationPreview') },
       { path: 'topic/:topicId', element: <TopicScreen /> },
       { path: 'topic/:topicId/:questionId', element: <QuestionScreen /> },
       { path: '*', element: <NotFound /> },

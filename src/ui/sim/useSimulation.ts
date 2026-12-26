@@ -44,6 +44,7 @@ export function useSimulation({ onFinished, ...config }: UseSimulationOptions) {
       restart: () => controller.restart(),
       step: () => controller.step(),
       finish: () => controller.finish(),
+      redraw: () => controller.draw(),
     }),
     [controller],
   );

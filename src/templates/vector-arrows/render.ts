@@ -258,13 +258,21 @@ function drawKayak(rc: RenderContext, p: VectorArrowsParams, cue: string, progre
   arrow(rc, ORIGIN, current, theme.acceleration);
 }
 
-function drawVelocity(rc: RenderContext, p: VectorArrowsParams, cue: string, progress: number) {
-  const { ctx, theme } = rc;
+export function velocityPair(p: VectorArrowsParams, cue: string, progress: number) {
   const before = vectorFrom(p.beforeSpeed, p.beforeAngle);
-  const turning = cue === 'turn_change';
-  const speed = turning ? p.afterSpeed : p.beforeSpeed + (p.afterSpeed - p.beforeSpeed) * progress;
+  const turning = cue === 'turn_change' || cue === 'preview_turn';
+  const speed =
+    cue === 'turn_change'
+      ? p.afterSpeed
+      : p.beforeSpeed + (p.afterSpeed - p.beforeSpeed) * progress;
   const angle = turning ? p.beforeAngle + (p.afterAngle - p.beforeAngle) * progress : p.afterAngle;
   const after = vectorFrom(speed, angle);
+  return { before, after };
+}
+
+function drawVelocity(rc: RenderContext, p: VectorArrowsParams, cue: string, progress: number) {
+  const { ctx, theme } = rc;
+  const { before, after } = velocityPair(p, cue, progress);
   arrow(rc, ORIGIN, before, theme.bodyA, 6);
   arrow(rc, ORIGIN, after, theme.acceleration);
   drawLabelRow(
