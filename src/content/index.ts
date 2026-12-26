@@ -6,9 +6,10 @@ import type {
   SubQuestion,
 } from './schema';
 import { kinematics1d } from './topics/kinematics-1d';
+import { vectors } from './topics/vectors';
 
 /** Curriculum order. Add new topics here. */
-export const TOPICS: readonly PhysicsTopic[] = [kinematics1d];
+export const TOPICS: readonly PhysicsTopic[] = [kinematics1d, vectors];
 
 export function getTopic(topicId: string): PhysicsTopic | undefined {
   return TOPICS.find((t) => t.id === topicId);

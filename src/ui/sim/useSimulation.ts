@@ -10,7 +10,7 @@ export function useSimulation({ onFinished, ...config }: UseSimulationOptions) {
   const [controller] = useState(() => new SimulationController(config));
   const status = useSyncExternalStore(controller.subscribe, controller.getStatus);
 
-  const { template, params, overlays, focusCue, ghost } = config;
+  const { template, params, overlays, focusCue, ghost, previewResult } = config;
   useEffect(() => {
     controller.configure({
       template,
@@ -18,8 +18,9 @@ export function useSimulation({ onFinished, ...config }: UseSimulationOptions) {
       overlays,
       ...(focusCue ? { focusCue } : {}),
       ...(ghost ? { ghost } : {}),
+      ...(previewResult ? { previewResult } : {}),
     });
-  }, [controller, template, params, overlays, focusCue, ghost]);
+  }, [controller, template, params, overlays, focusCue, ghost, previewResult]);
 
   useEffect(() => {
     controller.onFinished(onFinished);

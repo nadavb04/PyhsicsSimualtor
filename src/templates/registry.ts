@@ -10,6 +10,7 @@ import { twoCarsChase } from './two-cars-chase';
 import { vacuumTubeDrag } from './vacuum-tube-drag';
 import { valleyTrackRace } from './valley-track-race';
 import { verticalThrow } from './vertical-throw';
+import { vectorArrows } from './vector-arrows';
 
 /**
  * All implemented templates. To add one: create src/templates/<id>/index.ts,
@@ -26,6 +27,7 @@ export const templateRegistry: Record<SimulationTemplateId, AnySimTemplate> = {
   'valley-track-race': valleyTrackRace,
   'sideways-throw': sidewaysThrow,
   'newtons-cannon': newtonsCannon,
+  'vector-arrows': vectorArrows,
 };
 
 export function getTemplate(id: SimulationTemplateId): AnySimTemplate | undefined {

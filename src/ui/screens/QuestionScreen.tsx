@@ -133,6 +133,7 @@ function SubQuestionRunner({
     template,
     params,
     overlays: question.visualOverlays,
+    previewResult: flow.phase === 'debrief',
     ...(sub.visualFocusCue ? { focusCue: sub.visualFocusCue } : {}),
     ...(ghost ? { ghost } : {}),
     onFinished,

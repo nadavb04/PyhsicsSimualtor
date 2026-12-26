@@ -30,6 +30,18 @@ describe('curriculum content', () => {
     ]);
   });
 
+  it('includes the six vectors intuition questions', () => {
+    const vectors = TOPICS.find((t) => t.id === 'vectors')!;
+    expect(vectors.questions.map((q) => q.id)).toEqual([
+      'drone-crosswind',
+      'trail-detour',
+      'vector-components',
+      'kayaker-crossing',
+      'change-in-velocity',
+      'three-way-rope-pull',
+    ]);
+  });
+
   // The observe phase waits for the run to end, so every preset (and its ghost) must
   // finish on its own, in a time a student will actually sit through.
   const cases = TOPICS.flatMap((topic) =>

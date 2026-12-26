@@ -57,6 +57,55 @@ test.describe('English', () => {
     await page.goto('/#/topic/kinematics-1d/stone-thrown-upward');
     expect(await smallTapTargets(page)).toEqual([]);
   });
+
+  test('Vectors opens from home, runs naturally and updates the diagram in debrief', async ({
+    page,
+  }) => {
+    // Capture the diagram's current labels, including those drawn by the canvas.
+    await page.addInitScript(() => {
+      const prototype = CanvasRenderingContext2D.prototype;
+      const fillText = prototype.fillText;
+      const clearFrame = prototype.fillRect;
+      const labels = new WeakMap<HTMLCanvasElement, string[]>();
+      prototype.fillRect = function (...args) {
+        if (args[0] === 0 && args[1] === 0) labels.set(this.canvas, []);
+        clearFrame.apply(this, args);
+      };
+      prototype.fillText = function (...args) {
+        const frame = labels.get(this.canvas);
+        if (frame) {
+          frame.push(args[0]);
+          this.canvas.dataset.drawnLabels = frame.join('|');
+        }
+        fillText.apply(this, args);
+      };
+    });
+
+    await page.goto('/');
+    await page.getByRole('link', { name: /^Vectors/ }).click();
+    await expect(page.getByRole('heading', { name: 'Vectors', exact: true })).toBeVisible();
+    await expect(page.locator('ol li')).toHaveCount(6);
+    await page.getByRole('link', { name: /Drone Pushed by Crosswind/ }).click();
+
+    const canvas = page.locator('canvas');
+    const windAngle = page.getByRole('slider', { name: /Wind angle/ });
+    await expect(windAngle).toBeDisabled();
+    await expect(canvas).toHaveAttribute('data-drawn-labels', /Pilot thrust/);
+    await expect(canvas).not.toHaveAttribute('data-drawn-labels', /Combined push/);
+    await page.getByRole('radio', { name: /shorter than twice/ }).click();
+    await page.getByRole('button', { name: /lock in/i }).click();
+
+    await expect(page.getByText(/\+10 pts/)).toBeVisible({ timeout: 15_000 });
+    await expect(canvas).toHaveAttribute('data-drawn-labels', /Combined push: 14\.1 N/);
+    await expect(windAngle).toBeEnabled();
+    await windAngle.press('End');
+    await expect(canvas).toHaveAttribute('data-drawn-labels', /Combined push: 0\.0 N/);
+    await expectNoHorizontalOverflow(page);
+
+    await page.reload();
+    await expect(page.getByTestId('total-score')).toHaveText('10');
+    await expect(page.getByRole('radio', { name: '180°', exact: true })).toBeVisible();
+  });
 });
 
 test.describe('Hebrew (default)', () => {
@@ -82,6 +131,49 @@ test.describe('Hebrew (default)', () => {
       page.getByRole('heading', { name: /build your physics intuition/i }),
     ).toBeVisible();
   });
+
+  test('Vectors is listed in Hebrew with six questions', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /^וקטורים/ }).click();
+    await expect(page.getByRole('heading', { name: 'וקטורים', exact: true })).toBeVisible();
+    await expect(page.locator('ol li')).toHaveCount(6);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+test.describe('every Vectors question', () => {
+  const ids = [
+    'drone-crosswind',
+    'trail-detour',
+    'vector-components',
+    'kayaker-crossing',
+    'change-in-velocity',
+    'three-way-rope-pull',
+  ];
+
+  for (const id of ids) {
+    test(`${id}: both parts render and reach debrief`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`/#/topic/vectors/${id}`);
+      await expect(page.getByTestId('sim-stage')).toBeVisible();
+      await expect(page.getByTestId('sim-stage')).toHaveAttribute('dir', 'ltr');
+      await expectNoHorizontalOverflow(page);
+
+      for (const action of [/הבא: סעיף/, /^חזרה לנושא$/]) {
+        await page.getByRole('radio').first().click();
+        await page.getByRole('button', { name: /נעילה/ }).click();
+        await page.getByRole('button', { name: /דילוג לתוצאה/ }).click();
+        const next = page.getByRole('button', { name: action });
+        await expect(next).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await next.click();
+      }
+      await expect(page).toHaveURL(/#\/topic\/vectors$/);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 const QUESTION_IDS = [

@@ -33,6 +33,8 @@ export interface FrameData<S extends BaseSimState> {
   status: RunStatus;
   overlays: VisualOverlays;
   focusCue?: string;
+  /** Show the result at rest when settings change during a debrief. */
+  previewResult?: boolean;
   ghost?: GhostRun;
 }
 

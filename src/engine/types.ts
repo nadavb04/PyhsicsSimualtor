@@ -13,7 +13,8 @@ export type SimulationTemplateId =
   | 'glider-vt-graph'
   | 'valley-track-race'
   | 'sideways-throw'
-  | 'newtons-cannon';
+  | 'newtons-cannon'
+  | 'vector-arrows';
 
 /** Numeric parameter values keyed by SliderParam.id. Toggles are 0/1. */
 export type Params = Readonly<Record<string, number>>;

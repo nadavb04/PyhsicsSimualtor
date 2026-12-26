@@ -18,6 +18,7 @@ export interface SimulationConfig {
   params: Params;
   overlays: VisualOverlays;
   focusCue?: string;
+  previewResult?: boolean;
   ghost?: GhostComparison;
 }
 
@@ -200,7 +201,7 @@ export class SimulationController {
     const height = canvas.clientHeight;
     if (!syncCanvasSize(canvas, ctx, width, height, window.devicePixelRatio || 1)) return;
 
-    const { template, params, overlays, focusCue } = this.config;
+    const { template, params, overlays, focusCue, previewResult } = this.config;
     const bounds = unionBounds(
       template.worldBounds(params),
       this.ghostRun ? template.worldBounds(this.ghostRun.params) : undefined,
@@ -214,6 +215,7 @@ export class SimulationController {
         status: this.runner.status,
         overlays,
         ...(focusCue ? { focusCue } : {}),
+        ...(previewResult ? { previewResult } : {}),
         ...(this.ghostRun ? { ghost: this.ghostRun } : {}),
       },
     );
